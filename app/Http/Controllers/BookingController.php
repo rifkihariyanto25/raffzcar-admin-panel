@@ -48,8 +48,8 @@ class BookingController extends Controller
                 return null;
             }
 
-            $ktp = $request->file('ktp_image')?->store('ktp', 'public');
-            $sim = $request->file('sim_image')?->store('sim', 'public');
+            $ktp = $request->file('ktp_image')?->store('ktp', 'local');
+            $sim = $request->file('sim_image')?->store('sim', 'local');
 
             return Booking::create([
                 'user_id' => auth()->id(),
@@ -77,14 +77,14 @@ class BookingController extends Controller
 
         return response()->json([
             'message' => 'Booking berhasil',
-            'data' => $booking
+            'data' => $booking->makeHidden(['ktp_image', 'sim_image'])
         ]);
     }
 
     public function userBookings()
     {
         $bookings = Booking::with('car')->where('user_id', auth()->id())->get();
-        return response()->json($bookings);
+        return response()->json($bookings->makeHidden(['ktp_image', 'sim_image']));
     }
 
     public function cancel(Booking $booking)
@@ -97,6 +97,6 @@ class BookingController extends Controller
 
         $booking->update(['status' => 'cancelled']);
 
-        return response()->json(['message' => 'Pesanan dibatalkan', 'data' => $booking]);
+        return response()->json(['message' => 'Pesanan dibatalkan', 'data' => $booking->makeHidden(['ktp_image', 'sim_image'])]);
     }
 }

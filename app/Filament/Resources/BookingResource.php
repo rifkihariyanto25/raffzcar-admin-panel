@@ -47,8 +47,10 @@ class BookingResource extends Resource
             Forms\Components\TextInput::make('pickup_location')->label('Lokasi Jemput'),
             Forms\Components\TextInput::make('return_location')->label('Lokasi Kembali'),
 
-            Forms\Components\FileUpload::make('ktp_image')->label('Upload KTP')->directory('ktp')->disk('public'),
-            Forms\Components\FileUpload::make('sim_image')->label('Upload SIM')->directory('sim')->disk('public'),
+            Forms\Components\FileUpload::make('ktp_image')->label('Upload KTP')->image()->maxSize(2048)->directory('ktp')
+                ->disk('local')->visibility('private')->previewable(false),
+            Forms\Components\FileUpload::make('sim_image')->label('Upload SIM')->image()->maxSize(2048)->directory('sim')
+                ->disk('local')->visibility('private')->previewable(false),
 
             Forms\Components\TextInput::make('total_price')->numeric()->label('Total Harga'),
             Forms\Components\Textarea::make('special_notes')->label('Catatan Tambahan'),
@@ -90,6 +92,14 @@ class BookingResource extends Resource
                 ]),
             ])
             ->actions([
+                Tables\Actions\Action::make('ktp')
+                    ->label('KTP')
+                    ->visible(fn (Booking $record) => filled($record->ktp_image))
+                    ->url(fn (Booking $record) => route('dokumen', [$record, 'ktp']), shouldOpenInNewTab: true),
+                Tables\Actions\Action::make('sim')
+                    ->label('SIM')
+                    ->visible(fn (Booking $record) => filled($record->sim_image))
+                    ->url(fn (Booking $record) => route('dokumen', [$record, 'sim']), shouldOpenInNewTab: true),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
             ])

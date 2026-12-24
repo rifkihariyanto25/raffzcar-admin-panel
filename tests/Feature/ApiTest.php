@@ -4,6 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Car;
 use App\Models\User;
+use App\Filament\Resources\BookingResource\Pages\EditBooking;
+use App\Filament\Resources\BookingResource\Pages\ListBookings;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 use Filament\Panel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -80,5 +85,46 @@ class ApiTest extends TestCase
         $this->assertFalse($user->canAccessPanel(new Panel()));
         $user->role = 'admin';
         $this->assertTrue($user->canAccessPanel(new Panel()));
+    }
+
+    public function test_dokumen_privat_dan_hanya_admin(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+        $owner = $this->user();
+        Sanctum::actingAs($owner);
+        $response = $this->post('/api/bookings', $this->data($this->car(), [
+            'ktp_image' => UploadedFile::fake()->image('ktp.jpg'),
+        ]), ['Accept' => 'application/json'])->assertOk()->assertJsonMissingPath('data.ktp_image');
+        $booking = \App\Models\Booking::find($response->json('data.id'));
+        Storage::disk('local')->assertExists($booking->ktp_image);
+        Storage::disk('public')->assertMissing($booking->ktp_image);
+
+        $url = "/dokumen/{$booking->id}/ktp";
+        $this->app['auth']->forgetGuards();
+        $this->get($url)->assertForbidden();
+        $this->actingAs($owner, 'web')->get($url)->assertForbidden();
+
+        $admin = $this->user('admin@example.com');
+        $admin->update(['role' => 'admin']);
+        $this->actingAs($admin, 'web')->get($url)->assertOk();
+        $this->get("/dokumen/{$booking->id}/sim")->assertNotFound();
+
+        Livewire::test(ListBookings::class)->assertTableActionVisible('ktp', $booking)->assertTableActionHidden('sim', $booking);
+        $path = $booking->ktp_image;
+        Livewire::test(EditBooking::class, ['record' => $booking->id])->call('save')->assertHasNoFormErrors();
+        $this->assertSame($path, $booking->fresh()->ktp_image);
+    }
+
+    public function test_berkas_lama_dipindahkan(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+        Storage::disk('public')->put('ktp/lama.jpg', 'x');
+
+        $this->artisan('dokumen:privatkan')->assertOk();
+
+        Storage::disk('local')->assertExists('ktp/lama.jpg');
+        Storage::disk('public')->assertMissing('ktp/lama.jpg');
     }
 }

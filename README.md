@@ -10,6 +10,7 @@ An admin panel and REST API for the RAFFZ CAR 2.0 car rental service. Admins man
 - Booking statuses: `pending`, `confirmed`, `paid`, and `cancelled`
 - Total price computed on the server, and bookings limited to the number of units per date
 - Admin panel restricted to accounts with the `admin` role
+- ID card and driving license photos kept in private storage, viewable only by admins
 
 ## API Endpoints
 
@@ -56,6 +57,12 @@ Create an account with `php artisan make:filament-user`, give it the admin role,
 
 ```bash
 php artisan tinker --execute="App\Models\User::where('email', 'you@example.com')->update(['role' => 'admin']);"
+```
+
+If you have bookings from an earlier version, move their ID card and license photos out of the public folder right after updating:
+
+```bash
+php artisan dokumen:privatkan
 ```
 
 Run the tests with `php artisan test tests/Feature/ApiTest.php`.
