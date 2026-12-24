@@ -8,6 +8,8 @@ An admin panel and REST API for the RAFFZ CAR 2.0 car rental service. Admins man
 - API registration and authentication with Laravel Sanctum
 - Bookings with an optional driver and uploads of ID card (KTP) and driving license (SIM)
 - Booking statuses: `pending`, `confirmed`, `paid`, and `cancelled`
+- Total price computed on the server, and bookings limited to the number of units per date
+- Admin panel restricted to accounts with the `admin` role
 
 ## API Endpoints
 
@@ -15,10 +17,12 @@ An admin panel and REST API for the RAFFZ CAR 2.0 car rental service. Admins man
 |---|---|---|---|
 | POST | `/api/register` | Register | No |
 | POST | `/api/login` | Log in | No |
+| GET | `/api/cars` | Car list | No |
 | POST | `/api/logout` | Log out | Yes |
 | GET | `/api/profile` | User profile | Yes |
 | POST | `/api/bookings` | Create a booking | Yes |
 | GET | `/api/bookings/user` | Bookings of the current user | Yes |
+| POST | `/api/bookings/{id}/cancel` | Cancel a pending booking | Yes |
 
 ## Tech Stack
 
@@ -38,7 +42,7 @@ composer install
 npm install
 ```
 
-This repository does not include `.env.example`. Create a `.env` file with the standard Laravel configuration, fill in the database connection, then continue with the commands below.
+Copy `.env.example` to `.env`, fill in the database connection, then continue with the commands below.
 
 ```bash
 php artisan key:generate
@@ -48,7 +52,13 @@ npm run build
 php artisan serve
 ```
 
-Create an admin account with `php artisan make:filament-user`, then open `http://localhost:8000/admin`.
+Create an account with `php artisan make:filament-user`, give it the admin role, then open `http://localhost:8000/admin`.
+
+```bash
+php artisan tinker --execute="App\Models\User::where('email', 'you@example.com')->update(['role' => 'admin']);"
+```
+
+Run the tests with `php artisan test tests/Feature/ApiTest.php`.
 
 ## License
 
