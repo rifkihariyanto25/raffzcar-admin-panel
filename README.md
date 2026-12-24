@@ -49,3 +49,7 @@ php artisan serve
 ```
 
 Create an admin account with `php artisan make:filament-user`, then open `http://localhost:8000/admin`.
+
+## License
+
+Copyright (c) 2025 RAFFZ Project. All rights reserved. See [LICENSE](LICENSE). Contact: [Rifki Aditya Hariyanto](https://github.com/rifkihariyanto25).
