@@ -1,35 +1,35 @@
-# Panel Admin RAFFZ CAR 2.0
+# RAFFZ CAR 2.0 Admin Panel
 
-Panel admin dan REST API untuk layanan penyewaan mobil RAFFZ CAR 2.0. Admin mengelola data melalui Filament, sedangkan aplikasi klien memakai API.
+An admin panel and REST API for the RAFFZ CAR 2.0 car rental service. Admins manage data through Filament, while client apps use the API.
 
-## Fitur
+## Features
 
-- Pengelolaan pengguna, mobil, dan pemesanan melalui panel admin
-- Registrasi dan autentikasi API dengan Laravel Sanctum
-- Pemesanan dengan pilihan sopir serta unggahan KTP dan SIM
-- Status pemesanan: `pending`, `confirmed`, `paid`, dan `cancelled`
+- User, car, and booking management through the admin panel
+- API registration and authentication with Laravel Sanctum
+- Bookings with an optional driver and uploads of ID card (KTP) and driving license (SIM)
+- Booking statuses: `pending`, `confirmed`, `paid`, and `cancelled`
 
-## Endpoint API
+## API Endpoints
 
-| Metode | Endpoint | Keterangan | Token |
+| Method | Endpoint | Description | Token |
 |---|---|---|---|
-| POST | `/api/register` | Registrasi | Tidak |
-| POST | `/api/login` | Masuk | Tidak |
-| POST | `/api/logout` | Keluar | Ya |
-| GET | `/api/profile` | Profil pengguna | Ya |
-| POST | `/api/bookings` | Membuat pemesanan | Ya |
-| GET | `/api/bookings/user` | Pemesanan milik pengguna | Ya |
+| POST | `/api/register` | Register | No |
+| POST | `/api/login` | Log in | No |
+| POST | `/api/logout` | Log out | Yes |
+| GET | `/api/profile` | User profile | Yes |
+| POST | `/api/bookings` | Create a booking | Yes |
+| GET | `/api/bookings/user` | Bookings of the current user | Yes |
 
-## Teknologi
+## Tech Stack
 
 - Laravel 11
 - PHP 8.2
 - Filament 3.3
 - Laravel Sanctum
 
-## Cara Menjalankan
+## Getting Started
 
-Prasyarat: PHP 8.2 atau lebih baru, Composer, dan Node.js.
+Prerequisites: PHP 8.2 or later, Composer, and Node.js.
 
 ```bash
 git clone https://github.com/rifkihariyanto25/AdminPanel-RAFFZCAR.git
@@ -38,7 +38,7 @@ composer install
 npm install
 ```
 
-Repositori ini tidak menyertakan `.env.example`. Buat berkas `.env` dengan konfigurasi Laravel standar, isi koneksi basis data, lalu lanjutkan dengan perintah berikut.
+This repository does not include `.env.example`. Create a `.env` file with the standard Laravel configuration, fill in the database connection, then continue with the commands below.
 
 ```bash
 php artisan key:generate
@@ -48,4 +48,4 @@ npm run build
 php artisan serve
 ```
 
-Buat akun admin dengan `php artisan make:filament-user`, lalu buka `http://localhost:8000/admin`.
+Create an admin account with `php artisan make:filament-user`, then open `http://localhost:8000/admin`.
