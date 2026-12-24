@@ -32,8 +32,8 @@ An admin panel and REST API for the RAFFZ CAR 2.0 car rental service. Admins man
 Prerequisites: PHP 8.2 or later, Composer, and Node.js.
 
 ```bash
-git clone https://github.com/rifkihariyanto25/AdminPanel-RAFFZCAR.git
-cd AdminPanel-RAFFZCAR
+git clone https://github.com/rifkihariyanto25/raffzcar-admin-panel.git
+cd raffzcar-admin-panel
 composer install
 npm install
 ```
